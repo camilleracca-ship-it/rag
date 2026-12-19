@@ -73,7 +73,7 @@ if st.button("Generate answer"):
 
     with st.spinner("Generating the answer..."):
         response = client_deepseek.chat.completions.create(
-            model="deepseek-ai/DeepSeek-V4.1-Flash",
+            model="deepseek-ai/DeepSeek-V4.1-Flash-1214-Fast",
             messages=[
                 {"role": "system", "content": system_prompt},
                 {
