@@ -87,9 +87,8 @@ if st.button("Generate answer"):
         )
 
     st.markdown(response.choices[0].message.content)
-
-
- source_count = len({result.file_id for result in results.data})
+    
+source_count = len({result.file_id for result in results.data})
 
     with st.expander("Retrieved chunk references"):
         st.write(
@@ -99,8 +98,5 @@ if st.button("Generate answer"):
         )
         st.text("\n\n".join(reference_parts))
 
-    # 5. Show the exact passages sent to the model.
     with st.expander("Retrieved passages"):
         st.text(context)
-
-
