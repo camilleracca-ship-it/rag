@@ -32,7 +32,7 @@ Justify your position by explaining which factors carried the most weight in you
 End your response with a "Sources" section listing only publications whose retrieved content was actually used to inform your assessment and conclusions. For each source, reproduce the author(s), article title, and publication date as provided in the metadata.
 """
 
-        for rank, result in enumerate(results.data, start=1):
+for rank, result in enumerate(results.data, start=1):
             metadata = study_metadata.get(result.filename, {})
             metadata_text = "\n".join(
                 f"{key}: {value}" for key, value in metadata.items()
