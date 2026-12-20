@@ -12,6 +12,7 @@ client_deepseek = OpenAI(
 
 vector_store_id = st.secrets["OPENAI_VECTOR_STORE_ID"]
 max_chunks = 10
+max_chunks_per_article = 2
 LLM_NAME = "deepseek-ai/DeepSeek-V4.1-Flash-1214-Fast"
 
 
