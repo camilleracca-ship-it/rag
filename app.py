@@ -2,10 +2,7 @@ import streamlit as st
 from openai import OpenAI
 from study_metadata import study_metadata
 
-
-client_openai = OpenAI(
-    api_key=st.secrets["OPENAI_API_KEY"]
-)
+client_openai = OpenAI(api_key=st.secrets["OPENAI_API_KEY"])
 
 client_deepseek = OpenAI(
     api_key=st.secrets["BASETEN_API_KEY"],
@@ -13,6 +10,8 @@ client_deepseek = OpenAI(
 )
 
 vector_store_id = st.secrets["OPENAI_VECTOR_STORE_ID"]
+max_chunks = 30
+LLM_NAME = "deepseek-ai/DeepSeek-V4.1-Flash-1214-Fast"
 
 
 system_prompt = """
@@ -33,37 +32,23 @@ Justify your position by explaining which factors carried the most weight in you
 End your response with a "Sources" section listing only publications whose retrieved content was actually used to inform your assessment and conclusions. For each source, reproduce the author(s), article title, and publication date as provided in the metadata.
 """
 
-question = st.text_area("Your question:", height=120)
+        for rank, result in enumerate(results.data, start=1):
+            metadata = study_metadata.get(result.filename, {})
+            metadata_text = "\n".join(
+                f"{key}: {value}" for key, value in metadata.items()
+            ) or "Not provided"
 
-if st.button("Generate answer"):
-    if not question.strip():
-        st.warning("Enter a question before searching.")
-        st.stop()
+            st.markdown(f"**{rank}. {result.filename}**")
+            st.text(metadata_text)
+            st.caption(f"Search similarity score: {result.score:.3f}")
 
-    with st.spinner("Searching the literature..."):
-        results = client_openai.vector_stores.search(
-            vector_store_id=vector_store_id,
-            query=question.strip(),
-            max_num_results=30
-        )
-
-    context_parts = []
-
-    for result in results.data:
-        metadata = study_metadata.get(result.filename, {})
-
-        metadata_text = "\n".join(
-            f"{key}: {value}"
-            for key, value in metadata.items()
-        ) or "Not provided"
-
-        for content in result.content:
-            if content.type == "text" and content.text.strip():
-                context_parts.append(
-                    f"DOCUMENT: {result.filename}\n"
-                    f"STUDY METADATA:\n{metadata_text}\n\n"
-                    f"RETRIEVED EXCERPT:\n{content.text}"
-                )
+            for content in result.content:
+                if content.type == "text" and content.text.strip():
+                    context_parts.append(
+                        f"DOCUMENT: {result.filename}\n"
+                        f"STUDY METADATA:\n{metadata_text}\n\n"
+                        f"RETRIEVED EXCERPT:\n{content.text}"
+                    )
 
     if not context_parts:
         st.warning("No passages found for this question.")
@@ -71,32 +56,16 @@ if st.button("Generate answer"):
 
     context = "\n\n".join(context_parts)
 
+    prompt = (
+        f"Question:\n{question}\n\n"
+        f"Retrieved scientific literature:\n{context}"
+    )
+
     with st.spinner("Generating the answer..."):
-        response = client_deepseek.chat.completions.create(
-            model="deepseek-ai/DeepSeek-V4.1-Flash-1214-Fast",
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {
-                    "role": "user",
-                    "content": (
-                        f"Question:\n{question.strip()}\n\n"
-                        f"Retrieved scientific literature:\n{context}"
-                    )
-                }
-            ]
-        )
+        answer = ask_llm(prompt)
 
-    st.markdown(response.choices[0].message.content)
-    
-source_count = len({result.file_id for result in results.data})
-
-    with st.expander("Retrieved chunk references"):
-        st.write(
-            f"Retrieved chunks: {len(results.data)} | "
-            f"Requested maximum: {max_chunks} | "
-            f"Source files: {source_count}"
-        )
-        st.text("\n\n".join(reference_parts))
+    st.markdown(answer)
 
     with st.expander("Retrieved passages"):
         st.text(context)
+
