@@ -50,7 +50,7 @@ for rank, result in enumerate(results.data, start=1):
                         f"RETRIEVED EXCERPT:\n{content.text}"
                     )
 
-    if not context_parts:
+if not context_parts:
         st.warning("No passages found for this question.")
         st.stop()
 
