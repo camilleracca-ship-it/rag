@@ -11,7 +11,7 @@ client_deepseek = OpenAI(
 )
 
 vector_store_id = st.secrets["OPENAI_VECTOR_STORE_ID"]
-max_chunks = 30
+max_chunks = 10
 LLM_NAME = "deepseek-ai/DeepSeek-V4.1-Flash-1214-Fast"
 
 
@@ -51,7 +51,6 @@ if st.button("Generate answer"):
         st.warning("Enter a question before searching.")
         st.stop()
 
-    # 2. Retrieve the chunks.
     with st.spinner("Searching the literature..."):
         results = client_openai.vector_stores.search(
             vector_store_id=vector_store_id,
